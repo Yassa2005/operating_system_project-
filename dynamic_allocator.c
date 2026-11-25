@@ -164,7 +164,7 @@ void free_block(void *va)
     uint8 lvl = metadata->level;
 
     // Keep the start address of my block
-    uint32 block_start = (uint32)va;
+    uint32 block_start = (uint32)metadata;
 
     while (1 == 1)
     {
@@ -178,8 +178,7 @@ void free_block(void *va)
         uint32 buddy_block_start = block_start ^ size;
 
         // Get Buddy metadata (located before Buddy block)
-        struct BlockMetaData *buddy =
-            (struct BlockMetaData *)(buddy_block_start - META_DATA_SIZE);
+        struct BlockMetaData *buddy = (struct BlockMetaData *)(buddy_block_start);
 
         // If Buddy is not free or has a different level, stop merging
         if (buddy->is_free != 1 || buddy->level != lvl)
