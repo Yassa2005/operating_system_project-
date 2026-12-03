@@ -431,6 +431,7 @@ void page_fault_handler(struct Env * faulted_env, uint32 fault_va)
 				}
 
 				unmap_frame(faulted_env->env_page_directory, victimVa);
+				LIST_REMOVE(&(faulted_env->page_WS_active_list), myVictim);
 
 				struct FrameInfo *ptr_frame_info = NULL;
 				if (allocate_frame(&ptr_frame_info) != 0 || ptr_frame_info == NULL)
@@ -457,7 +458,7 @@ void page_fault_handler(struct Env * faulted_env, uint32 fault_va)
 				myVictim->virtual_address = new_va;
 				myVictim->sweeps_counter = 0;
 				myVictim->time_stamp = 0;
-
+				LIST_INSERT_TAIL(&(faulted_env->page_WS_active_list), myVictim);
 
 				struct WorkingSetElement *nextElement = LIST_NEXT(myVictim);
 				 if (nextElement == NULL)
