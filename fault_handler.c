@@ -398,25 +398,7 @@ void page_fault_handler(struct Env * faulted_env, uint32 fault_va)
 				wse = env_page_ws_list_create_element(faulted_env, new_va);
 				LIST_INSERT_HEAD(&(faulted_env->page_WS_active_list), wse);
 
-
-
-
-
-
-
-
-
-
-
-
 			}
-
-
-
-
-
-
-
 
 
 
@@ -541,7 +523,7 @@ void page_fault_handler(struct Env * faulted_env, uint32 fault_va)
 						 env_exit();
 						 }
 						 }
-						 struct WorkingSetElement*myVictim=faulted_env->page_last_WS_element;
+						 struct WorkingSetElement*myVictim=LIST_LAST(&(faulted_env->page_WS_second_list));
 
 							uint32 perms = pt_get_page_permissions(faulted_env->env_page_directory,  myVictim->virtual_address);
 							if (perms & PERM_MODIFIED)
@@ -567,6 +549,7 @@ void page_fault_handler(struct Env * faulted_env, uint32 fault_va)
 
 											wse = env_page_ws_list_create_element(faulted_env, new_va);
 															LIST_INSERT_HEAD(&(faulted_env->page_WS_active_list), wse);
+
 
 
 
