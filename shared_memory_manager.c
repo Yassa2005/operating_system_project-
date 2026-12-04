@@ -70,8 +70,10 @@ int find_share(int32 ownerID, char* name)
 {
 #if USE_KHEAP
 	struct Env* ownerEnv;
+
 	if(envid2env(ownerID, &ownerEnv, 0) != 0)
 		return E_SHARED_MEM_NOT_EXISTS;
+
 
 	int ret = E_SHARED_MEM_NOT_EXISTS;
 	struct ShareHandle* shrHandle = NULL;
@@ -125,6 +127,7 @@ struct Share* alloc_share(int32 ownerID, char* shareName, uint32 size, uint8 isW
 	int i;
 
 for(i=0; i<NAMELEN-1 && shareName[i] != '\0'; i++){
+
 	shared_obj->name[i]=shareName[i];
 }
 shared_obj->name[i]='\0';
@@ -206,9 +209,11 @@ for(X=0;X<num_of_pages;X++){
 		failed=1;
 		break;
 	}
+
 	uint32 permissions=PERM_USER;
 if(isWritable)
 	permissions |= PERM_WRITEABLE;
+
 	int map=map_frame(myenv->env_page_directory, frame, current_va, permissions);
 if(map != 0){
 	free_frame(frame);
@@ -222,6 +227,7 @@ if(failed){
 	for(j=0;j<X;j++){
 		unmap_frame(myenv->env_page_directory,va+(j*PAGE_SIZE));
 		free_frame(share_obj->framesStorage[j]);
+
 	}
 	free_share_handle(myenv,handle);
 		kfree(share_obj->framesStorage);
@@ -296,7 +302,9 @@ int get_shared_object(int shareID, void* virtual_address)
 
 		if(share_obj->ID!=shareID)
 			return E_SHARED_MEM_NOT_EXISTS;
+
 		acquire_kspinlock(&AllShares.shareslock);
+
 	int permissions=PERM_USER;
 	if(share_obj->isWritable==1)
 		permissions=PERM_USER|PERM_WRITEABLE;
