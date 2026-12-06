@@ -164,7 +164,7 @@ void* smalloc(char *sharedVarName, uint32 size, uint8 isWritable)
 	}
 
 	int32 result=sys_create_shared_object(sharedVarName, size,  isWritable,(void*)alloc_va);
-if(result<0)
+if(result!=0)
 return NULL;
 
 if(selected_area!=NULL){
