@@ -224,11 +224,9 @@ share_obj->framesStorage[X]=frame;
 }
 if(failed){
 	int j;
-	for(j=0;j<X;j++){
+	for(j=0;j<X;j++)
 		unmap_frame(myenv->env_page_directory,va+(j*PAGE_SIZE));
-		free_frame(share_obj->framesStorage[j]);
-
-	}
+	
 	free_share_handle(myenv,handle);
 		kfree(share_obj->framesStorage);
 		kfree(share_obj);
@@ -299,11 +297,12 @@ int get_shared_object(int shareID, void* virtual_address)
 	struct Env* myenv = get_cpu_proc();//The calling environment
 	uint32 share_obj_va=shareID|0x80000000;
 	struct Share* share_obj =(struct Share*)share_obj_va;
-
-		if(share_obj->ID!=shareID)
+	acquire_kspinlock(&AllShares.shareslock);
+		if(share_obj->ID!=shareID){
+			release_kspinlock(&AllShares.shareslock);
 			return E_SHARED_MEM_NOT_EXISTS;
-
-		acquire_kspinlock(&AllShares.shareslock);
+		}
+	
 
 	int permissions=PERM_USER;
 	if(share_obj->isWritable==1)
